@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ff4d4d">
+  <title>AV ARTS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="logo.png" type="image/png">
+  <style>
+    body{font-family:Arial, Helvetica, sans-serif;background:linear-gradient(135deg,#ff6666,#ffb84d);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .app-container{width:90%;max-width:420px;background:#fffbe6;border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(0,0,0,0.2)}
+    .logo{width:84px;border-radius:10px}
+    h1{color:#ff4d4d;margin:8px 0;font-size:20px}
+    label{display:block;text-align:left;margin-top:12px;font-weight:600}
+    select,input{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin-top:6px;font-size:15px}
+    .row{display:flex;gap:6px}
+    button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:700;color:#fff;cursor:pointer}
+    .calc{background:#ff4d4d} .reset{background:#ffb84d;color:#222}
+    .print{background:#4caf50;margin-top:12px}
+    .total{background:#fff3cd;border-radius:10px;padding:12px;margin-top:12px;font-weight:700;display:none}
+    .install-btn{background:#007bff;margin-top:12px;border-radius:10px;padding:10px;color:#fff;font-weight:700;cursor:pointer;display:none;text-align:center}
+    .hint{font-size:13px;color:#555;margin-top:10px;text-align:left}
+    .instructions{background:#eef7ff;border-radius:8px;padding:10px;margin-top:10px;font-size:13px;display:none}
+    a.small{color:#007bff;text-decoration:none;font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <img src="logo.png" class="logo" alt="logo">
+    <h1>AV ARTS</h1>
+
+    <label>Material</label>
+    <select id="material">
+      <option value="">-- Select --</option>
+      <optgroup label="Flex Series">
+        <option value="12">Flex – ₹12/sq.ft</option>
+        <option value="27">Flex + Wooden Frame – ₹27/sq.ft</option>
+        <option value="62">Flex + Iron Frame – ₹62/sq.ft</option>
+      </optgroup>
+      <optgroup label="Star Flex Series">
+        <option value="25">Star Flex – ₹25/sq.ft</option>
+        <option value="40">Star Flex + Wooden Frame – ₹40/sq.ft</option>
+        <option value="75">Star Flex + Iron Frame – ₹75/sq.ft</option>
+      </optgroup>
+      <optgroup label="Others">
+        <option value="25">Vinyl – ₹25/sq.ft</option>
+        <option value="60">Echo Lamination – ₹60/sq.ft</option>
+        <option value="60">Vinyl + Sunboard (3mm) – ₹60/sq.ft</option>
+        <option value="90">Vinyl + Sunboard (5mm) – ₹90/sq.ft</option>
+        <option value="90">Echo + Sunboard (3mm) – ₹90/sq.ft</option>
+        <option value="120">Echo + Sunboard (5mm) – ₹120/sq.ft</option>
+        <option value="350">Light Box – ₹350/sq.ft</option>
+        <option value="20">Vinyl Pasting – ₹20/sq.ft</option>
+      </optgroup>
+    </select>
+
+    <label>Width (ft)</label>
+    <input type="number" id="width" placeholder="Enter width">
+
+    <label>Height (ft)</label>
+    <input type="number" id="height" placeholder="Enter height">
+
+    <label><input type="checkbox" id="design"> Add Design (₹200)</label>
+
+    <label>Fitting</label>
+    <select id="fitting">
+      <option value="0">-- Select --</option>
+      <option value="300">Wooden Frame Fitting – ₹300</option>
+      <option value="500">Iron Frame Fitting – ₹500</option>
+    </select>
+
+    <div class="row" style="margin-top:12px">
+      <button class="calc" onclick="calculate()">Calculate</button>
+      <button class="reset" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div id="total" class="total"></div>
+
+    <div id="installBtn" class="install-btn">Add "AV ARTS" to Home screen</div>
+
+    <div id="instr" class="instructions">
+      <strong>Manual install instructions</strong>
+      <ol>
+        <li>Open this folder in a web server or use a Files app that can host files (recommended for full install).</li>
+        <li>Or open this page in Chrome for Android; if you don't see a prompt, open Chrome menu (⋮) → <em>Add to Home screen</em>.</li>
+      </ol>
+      <p class="hint">If you still can't add, use a small local web server app (e.g. "Simple HTTP Server") and open the local URL (http://127.0.0.1:8080).</p>
+    </div>
+  </div>
+
+<script>
+  // Calculator
+  function calculate(){ 
+    const r = parseFloat(document.getElementById('material').value)||0;
+    const w = parseFloat(document.getElementById('width').value)||0;
+    const h = parseFloat(document.getElementById('height').value)||0;
+    const area = w*h;
+    const design = document.getElementById('design').checked?200:0;
+    const fit = parseFloat(document.getElementById('fitting').value)||0;
+    if(!r||!w||!h){ alert('Please fill required fields'); return; }
+    const total = (r*area)+design+fit;
+    const box = document.getElementById('total');
+    box.style.display='block';
+    box.innerHTML = 'Total Amount: ₹'+total.toFixed(2)+'<br><small>Area: '+area.toFixed(2)+' sq.ft</small>';
+  }
+  function resetForm(){
+    document.getElementById('material').value='';
+    document.getElementById('width').value='';
+    document.getElementById('height').value='';
+    document.getElementById('design').checked=false;
+    document.getElementById('fitting').value='0';
+    document.getElementById('total').style.display='none';
+  }
+
+  // Handle install prompt (beforeinstallprompt)
+  let deferredPrompt;
+  const installBtn = document.getElementById('installBtn');
+  const instr = document.getElementById('instr');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'block';
+    instr.style.display = 'none';
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const choiceResult = await deferredPrompt.userChoice;
+      if (choiceResult.outcome === 'accepted') {
+        console.log('User accepted the install prompt');
+      } else {
+        console.log('User dismissed the install prompt');
+        instr.style.display = 'block';
+      }
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    } else {
+      instr.style.display = 'block';
+      alert('If Add to Home screen does not appear, follow the manual instructions shown on the page.');
+    }
+  });
+
+  window.addEventListener('load', () => {
+    try {
+      const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isSecure) {
+        instr.style.display = 'block';
+      }
+    } catch(err) {
+      instr.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>
